@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  SUPERVISOR
+  FARMER
+}
+
+enum BatchStage {
+  EGG
+  LARVA
+  PUPA
+  COCOON
+  HARVEST
+}
+
+enum AlertType {
+  TEMPERATURE
+  HUMIDITY
+  DISEASE
+  STAGE_CHANGE
+  SYSTEM
+}
+
+// ─────────────────────────────────────────
+// MODELS
+// ─────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(FARMER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  farms Farm[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Farm {
+  id        String   @id @default(cuid())
+  name      String
+  location  String
+  ownerId   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner   User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  batches Batch[]
+
+  @@index([ownerId])
+  @@map("farms")
+}
+
+model Batch {
+  id                  String     @id @default(cuid())
+  farmId              String
+  stage               BatchStage @default(EGG)
+  startDate           DateTime   @default(now())
+  expectedHarvestDate DateTime
+  notes               String?
+  isActive            Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  farm               Farm               @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  diseaseDetections  DiseaseDetection[]
+  sensorReadings     SensorReading[]
+  alertLogs          AlertLog[]
+
+  @@index([farmId])
+  @@index([stage])
+  @@map("batches")
+}
+
+model DiseaseDetection {
+  id          String   @id @default(cuid())
+  batchId     String
+  imageUrl    String
+  result      String
+  confidence  Float
+  detectedAt  DateTime @default(now())
+  notes       String?
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@map("disease_detections")
+}
+
+model SensorReading {
+  id          String   @id @default(cuid())
+  batchId     String
+  temperature Float
+  humidity    Float
+  timestamp   DateTime @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([timestamp])
+  @@map("sensor_readings")
+}
+
+model AlertLog {
+  id        String    @id @default(cuid())
+  batchId   String
+  type      AlertType
+  message   String
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([isRead])
+  @@map("alert_logs")
+}
