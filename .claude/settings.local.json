@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config *)",
+      "Bash(git init *)",
+      "Bash(git remote *)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npm create *)",
+      "Bash(npx create-vite@latest frontend --template react-ts)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(gh pr create --title 'feat: backend setup — Express server, Prisma schema, utilities, middleware' --body ' *)",
+      "Bash(where gh *)",
+      "Bash(winget list *)",
+      "Bash(git merge *)"
+    ]
+  }
+}
